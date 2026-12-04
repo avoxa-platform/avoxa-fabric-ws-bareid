@@ -1,0 +1,14 @@
+[
+  {
+    "name": "bareid-events",
+    "path": "/Files",
+    "target": {
+      "type": "AzureBlobStorage",
+      "azureBlobStorage": {
+        "connectionId": "63abf24d-448b-452b-8498-2d409bb3afbb",
+        "location": "https://stavoxapzbareidevents.blob.core.windows.net",
+        "subpath": "/bareid-events"
+      }
+    }
+  }
+]

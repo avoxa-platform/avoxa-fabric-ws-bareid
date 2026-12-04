@@ -1,0 +1,47 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "97be38df-8a05-9f14-42d3-994637101121",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "CONTAINER": {
+              "value": "bareid-events",
+              "type": "string"
+            },
+            "BAREID_ENVIRONMENT": {
+              "value": "production",
+              "type": "string"
+            },
+            "PATH": {
+              "value": "Files/{CONTAINER}/{BAREID_ENVIRONMENT}",
+              "type": "string"
+            },
+            "OVERLAP": {
+              "value": "2 hours",
+              "type": "string"
+            },
+            "BRONZE_TABLE": {
+              "value": "bronze_bareid_events_loaded",
+              "type": "string"
+            }
+          }
+        },
+        "externalReferences": {
+          "connection": "acbde512-abf5-4136-b303-c3f0046175dc"
+        },
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "ObjectsStorage2Bronze",
+        "dependsOn": []
+      }
+    ]
+  }
+}
