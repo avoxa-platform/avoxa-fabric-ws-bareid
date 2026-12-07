@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_02_01_bronze_process_to_split",
+    "description": ""
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "57c8a8c2-91ae-a0ff-412b-93aae8082dde"
+  }
+}

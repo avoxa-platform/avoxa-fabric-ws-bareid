@@ -1,11 +1,11 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
   "metadata": {
-    "type": "DataPipeline",
-    "displayName": "load_bareid_from_blob_to_delta"
+    "type": "Notebook",
+    "displayName": "nb_01_01_objects_storage_2_bronze"
   },
   "config": {
     "version": "2.0",
-    "logicalId": "443bcd69-746a-a680-4e10-d77778c237e1"
+    "logicalId": "97be38df-8a05-9f14-42d3-994637101121"
   }
 }

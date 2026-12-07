@@ -1,11 +1,11 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
   "metadata": {
-    "type": "Notebook",
-    "displayName": "objects_storage_2_bronze"
+    "type": "Lakehouse",
+    "displayName": "lh_silver"
   },
   "config": {
     "version": "2.0",
-    "logicalId": "97be38df-8a05-9f14-42d3-994637101121"
+    "logicalId": "c8bdcd36-d0b5-bbe9-4e88-ec5f4b4f37c9"
   }
 }
