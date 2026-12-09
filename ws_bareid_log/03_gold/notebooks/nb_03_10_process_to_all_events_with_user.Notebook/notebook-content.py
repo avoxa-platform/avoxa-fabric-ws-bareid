@@ -25,7 +25,14 @@
 
 # CELL ********************
 
-from env import log, table_helper
+FROM_DATE = "2026-11-20"
+
+# CELL ********************
+
+import table_helper as th
+import log
+from functools import reduce
+from pyspark.sql import DataFrame, functions as F
 
 # METADATA ********************
 
@@ -36,63 +43,62 @@ from env import log, table_helper
 
 # CELL ********************
 
-display(spark.sql("""
-    SELECT * FROM lh_silver.dbo.split_restart_authentication
-""").limit(10))
+tables = [
+    'lh_silver.dbo.split_code_to_token',
+    'lh_silver.dbo.split_login',
+    'lh_silver.dbo.split_login_error',
+    'lh_silver.dbo.split_refresh_token',
+    'lh_silver.dbo.split_register',
+    'lh_silver.dbo.split_register_error',
+    'lh_silver.dbo.split_restart_authentication',
+    'lh_silver.dbo.split_send_reset_password',
+    'lh_silver.dbo.split_send_verify_email',
+    'lh_silver.dbo.split_send_verify_email_error',
+    'lh_silver.dbo.split_update_credential',
+    'lh_silver.dbo.split_update_credential_error',
+    'lh_silver.dbo.split_update_password',
+    'lh_silver.dbo.split_update_password_error',
+    'lh_silver.dbo.split_user_info_request',
+    'lh_silver.dbo.split_verify_email',
+    'lh_silver.dbo.split_verify_email_error',
+    'lh_silver.dbo.split_verify_profile',
+]
 
 # CELL ********************
 
-"""
-CODE_TO_TOKEN
-LOGIN
-LOGIN_ERROR
-REFRESH_TOKEN
-REGISTER
-REGISTER_ERROR
-RESTART_AUTHENTICATION
-SEND_RESET_PASSWORD
-SEND_VERIFY_EMAIL
-SEND_VERIFY_EMAIL_ERROR
-UPDATE_CREDENTIAL
-UPDATE_CREDENTIAL_ERROR
-UPDATE_PASSWORD
-UPDATE_PASSWORD_ERROR
-USER_INFO_REQUEST
-USER_SESSION_DELETED
-VERIFY_EMAIL
-VERIFY_EMAIL_ERROR
-VERIFY_PROFILE
-"""
+cols = ["event_at", "bareid_event_id", "event_type",
+        "application__uuid", "application__client_id", "user__uuid"]
+
+where = F.col("event_at") >= F.to_date(F.lit(FROM_DATE))
+
+dfs = [
+    spark.table(t)
+         .where(where)
+         .select(*cols)
+         .withColumn("source_table", F.lit(t))
+    for t in tables
+]
+
+recent_entries = reduce(DataFrame.unionByName, dfs)
 
 # CELL ********************
 
-split_code_to_token
-split_login
-split_login_error
-split_refresh_token
-split_register
-split_register_error
-split_restart_authentication
-split_send_reset_password
-split_send_verify_email
-split_send_verify_email_error
-split_update_credential
-split_update_credential_error
-split_update_password
-split_update_password_error
-split_user_info_request
-split_user_session_deleted
-split_verify_email
-split_verify_email_error
-split_verify_profile
+TARGET = "gold_all_user_and_application_events"
+LOG_PATH = "lh_admin.log.03_10_gold_process_to_all_events_with_user"
 
-# CELL ********************
+log_entry = log.LogEntry(
+    source_table="diverse",
+    target_table=TARGET,
+)
 
-spark.sql("""
-    SELECT * FROM lh.silver.dbo.split_code_token
-    WHERE
-""")
+th.merge_delta(
+    recent_entries,
+    target=TARGET,
+    keys=["event_at", "bareid_event_id", "event_type"],
+    source_name="check_table",
+    log=log_entry,
+    date_col="event_at",
+    spark=spark,
+)
 
-# CELL ********************
-
-display(spark.sql("SHOW TABLES IN lh_silver.dbo"))
+log.helper_init_write_log(log_entry, LOG_PATH, spark=spark)
